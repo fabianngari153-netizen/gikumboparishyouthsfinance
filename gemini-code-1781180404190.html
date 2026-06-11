@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>St Joseph Gikumbo Catholic Church Youths - Finance Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        // Force Dark Theme before rendering body to avoid white flashes
+        (function() {
+            const savedTheme = localStorage.getItem('parish-ui-theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const savedSize = localStorage.getItem('parish-ui-size') || 'normal';
+            document.documentElement.setAttribute('data-size', savedSize);
+        })();
+    </script>
+    <style>
+        /* CSS Custom Token Variables Config Matrix */
+        :root {
+            --bg-color: #f4f5f7;
+            --card-bg: #ffffff;
+            --primary: #0f172a;
+            --primary-light: #1e293b;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --border-dark: #cbd5e1;
+            --sub-box-bg: #fafbfd;
+            
+            --accent-deposit: #0fa57a;
+            --accent-deposit-hover: #0d8a66;
+            --accent-withdraw: #e11d48;
+            --accent-withdraw-hover: #be123c;
+            --accent-balance: #3b82f6;
+            --accent-other: #8b5cf6;
+            --accent-welfare: #f59e0b;
+            
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            --radius-sm: 6px;
+            --shadow-premium: 0 1px 3px rgba(0,0,0,0.02), 0 4px 12px rgba(15,23,42,0.04);
+            --shadow-modal: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
+
+            --font-base: 16px;
+            --text-h1: 2rem;
+            --text-h2: 1.5rem;
+            --text-h3: 1.15rem;
+            --text-body: 0.9rem;
+            --text-small: 0.75rem;
+            --text-kpi: 2rem;
+        }
+
+        /* Deep Velvet Dark Theme Overrides */
+        [data-theme="dark"] {
+            --bg-color: #0b0f19;
+            --card-bg: #131c2e;
+            --primary: #f8fafc;
+            --primary-light: #e2e8f0;
+            --text-main: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #1e293b;
+            --border-dark: #334155;
+            --sub-box-bg: #182237;
+            --accent-balance: #60a5fa;
+            --accent-other: #a78bfa;
+        }
+
+        /* Slate Gray Metallic Theme Overrides */
+        [data-theme="slate"] {
+            --bg-color: #1e293b;
+            --card-bg: #334155;
+            --primary: #f8fafc;
+            --primary-light: #cbd5e1;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-color: #475569;
+            --border-dark: #64748b;
+            --sub-box-bg: #3f4e64;
+            --accent-balance: #93c5fd;
+            --accent-other: #c084fc;
+        }
+
+        /* Dynamic Font Sizing Scaler Modifiers */
+        [data-size="small"] {
+            --font-base: 14px;
+            --text-h1: 1.75rem;
+            --text-h2: 1.35rem;
+            --text-h3: 1.05rem;
+            --text-body: 0.85rem;
+            --text-small: 0.7rem;
+            --text-kpi: 1.75rem;
+        }
+        [data-size="large"] {
+            --font-base: 18px;
+            --text-h1: 2.3rem;
+            --text-h2: 1.75rem;
+            --text-h3: 1.3rem;
+            --text-body: 1rem;
+            --text-small: 0.85rem;
+            --text-kpi: 2.3rem;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 24px 16px 80px 16px;
+            color: var(--text-main);
+            font-size: var(--font-base);
+            -webkit-font-smoothing: antialiased;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        @media (min-width: 768px) {
+            body { padding: 48px 32px 80px 32px; }
+        }
+
+        #site-loading-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background-color: var(--bg-color);
+            z-index: 99999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.4s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.4s;
+        }
+        .spinner-ring {
+            width: 50px; height: 50px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--accent-balance);
+            border-radius: 50%;
+            animation: ringSpinAnimation 0.85s linear infinite;
+        }
+        .loading-brand-text { margin-top: 20px; font-size: var(--text-body); font-weight: 600; color: var(--primary); }
+        @keyframes ringSpinAnimation { to { transform: rotate(360deg); } }
+
+        .container { 
+            width: 100%;
+            max-width: 100%; 
+            margin: 0 auto; 
+            position: relative; 
+            min-height: calc(100vh - 160px); 
+            box-sizing: border-box;
+        }
+
+        @media (min-width: 1400px) {
+            .container { max-width: 1360px; }
+        }
+
+        header { margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 24px; gap: 16px; }
+        header h1 { margin: 0; color: var(--primary); font-size: var(--text-h1); font-weight: 800; letter-spacing: -0.03em; cursor: pointer; line-height: 1.2; }
+        header p { margin: 6px 0 0 0; color: var(--text-muted); font-size: var(--text-body); font-weight: 400; }
+
+        .hamburger-btn {
+            background: transparent; border: 1px solid var(--border-dark); color: var(--text-main);
+            width: 44px; height: 44px; border-radius: var(--radius-sm); cursor: pointer;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+            transition: all 0.2s ease; z-index: 100; flex-shrink: 0;
+        }
+        .hamburger-btn:hover { background: var(--card-bg); border-color: var(--primary); }
+        .hamburger-btn div { width: 22px; height: 2.5px; background-color: currentColor; border-radius: 2px; transition: all 0.2s ease; }
+
+        .hamburger-btn.active div:nth-child(1) { transform: translateY(7.5px) rotate(45deg); }
+        .hamburger-btn.active div:nth-child(2) { opacity: 0; }
+        .hamburger-btn.active div:nth-child(3) { transform: translateY(-7.5px) rotate(-45deg); }
+
+        .navigation-drawer {
+            display: none; position: absolute; top: 76px; right: 0;
+            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-modal); width: 260px; z-index: 99; padding: 12px;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+            color: var(--text-main); font-size: var(--text-body); font-weight: 600;
+            text-decoration: none; border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s ease;
+        }
+        .nav-item:hover, .nav-item.active-tab { background-color: var(--sub-box-bg); color: var(--primary); }
+
+        .spa-view { display: none; animation: viewFadeIn 0.25s ease-out forwards; }
+        .spa-view.active-view { display: block; }
+        @keyframes viewFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .view-back-bar { margin-bottom: 24px; }
+        .back-home-btn {
+            background: var(--card-bg); border: 1px solid var(--border-color); color: var(--text-main);
+            padding: 8px 16px; font-size: var(--text-body); font-weight: 600; border-radius: var(--radius-sm);
+            cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s ease; box-shadow: var(--shadow-premium);
+        }
+        .back-home-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        .settings-dropdown-panel {
+            display: none; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;
+            background: var(--card-bg); padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--border-color);
+            margin-bottom: 32px; box-shadow: var(--shadow-premium); position: relative; animation: viewFadeIn 0.2s ease-out;
+        }
+        .close-settings-panel-btn {
+            position: absolute; top: 12px; right: 12px; background: var(--sub-box-bg); border: 1px solid var(--border-color);
+            color: var(--text-muted); font-size: 1.1rem; font-weight: 700; width: 28px; height: 28px; border-radius: 50%;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease;
+        }
+        .close-settings-panel-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        .archive-status-banner {
+            display: none; align-items: center; gap: 12px; background: #fff9db; border: 1px solid #ffe066;
+            color: #8c6d00; padding: 14px 20px; border-radius: var(--radius-md); margin-bottom: 24px; font-weight: 500; font-size: var(--text-body);
+        }
+        [data-theme="dark"] .archive-status-banner { background: #2c2409; border-color: #5c480a; color: #ffd43b; }
+        [data-theme="slate"] .archive-status-banner { background: #2d2613; border-color: #4e4016; color: #ffe066; }
+
+        .summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 24px; }
+        .summary-card { background: var(--card-bg); padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-premium); border: 1px solid var(--border-color); display: flex; flex-direction: column; justify-content: space-between; }
+        .summary-title { font-size: var(--text-small); color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.08em; }
+        .summary-value { font-size: var(--text-kpi); font-weight: 700; margin-top: 12px; color: var(--primary); letter-spacing: -0.02em; }
+
+        .summary-card.balance .summary-value { color: var(--accent-balance); }
+        .summary-card.deposits .summary-value { color: var(--accent-deposit); }
+        .summary-card.other-funds .summary-value { color: var(--accent-other); }
+        .summary-card.withdrawals .summary-value { color: var(--accent-withdraw); }
+
+        .section-title { font-size: var(--text-h2); color: var(--primary); margin: 24px 0; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .section-title-text { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+        .section-title-line { flex: 1; height: 1px; background: var(--border-color); margin: 0 10px; }
+        
+        .fiscal-year-selector-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-body); background: var(--card-bg); border: 1px solid var(--border-dark); padding: 6px 12px; border-radius: var(--radius-sm); box-shadow: var(--shadow-premium); }
+        .fiscal-year-selector-wrap label { font-weight: 600; color: var(--text-muted); font-size: var(--text-small); text-transform: uppercase; }
+        .fiscal-year-select { background: transparent; border: none; font-weight: 700; color: var(--accent-balance); cursor: pointer; outline: none; font-size: var(--text-body); }
+
+        .church-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+        @media (min-width: 640px)  { .church-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1024px) { .church-grid { grid-template-columns: repeat(3, 1fr); } }
+        @media (min-width: 1400px) { .church-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        .church-card { background-color: var(--card-bg); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow-premium); border: 1px solid var(--border-color); }
+        .church-header-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; gap: 12px; }
+        .church-name { font-size: var(--text-h3); font-weight: 700; color: var(--primary); margin: 0; }
+        .church-pct-badge { font-size: var(--text-small); font-weight: 700; background: rgba(59, 130, 246, 0.12); color: var(--accent-balance); padding: 4px 8px; border-radius: var(--radius-sm); white-space: nowrap; }
+        .church-pct-badge.complete { background: rgba(15, 165, 122, 0.12); color: var(--accent-deposit); }
+
+        .financial-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: var(--text-body); }
+        .label { color: var(--text-muted); }
+        .value { font-weight: 600; color: var(--primary); }
+        .value.in { color: var(--accent-deposit); }
+        .value.other { color: var(--accent-other); }
+        .value.rem { color: var(--accent-withdraw); }
+        .value.achieved { color: var(--accent-deposit); font-weight: 700; }
+
+        .progress-container { background-color: var(--bg-color); border-radius: 9999px; height: 6px; width: 100%; margin-top: 16px; overflow: hidden; }
+        .progress-bar { background-color: var(--accent-deposit); height: 100%; }
+
+        .status-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 9999px; font-size: var(--text-small); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+        .status-pill.deposit { background: rgba(15, 165, 122, 0.15); color: var(--accent-deposit); }
+        .status-pill.other { background: rgba(139, 92, 246, 0.15); color: var(--accent-other); }
+        .status-pill.withdraw { background: rgba(225, 29, 72, 0.15); color: var(--accent-withdraw); }
+        .status-pill.welfare { background: rgba(245, 158, 11, 0.15); color: var(--accent-welfare); }
+
+        .help-floating-trigger {
+            position: fixed; bottom: 24px; right: 24px; width: 56px; height: 56px;
+            background-color: var(--primary); color: var(--bg-color); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(15,23,42,0.2); cursor: pointer; z-index: 999; transition: transform 0.2s ease, background-color 0.2s ease; border: none;
+        }
+        .help-floating-trigger:hover { transform: scale(1.08); background-color: var(--primary-light); }
+        .help-floating-trigger svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+        .help-matrix-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 20px 0; }
+        .help-action-card { display: flex; align-items: center; gap: 16px; padding: 14px 20px; background: var(--sub-box-bg); border: 1px solid var(--border-color); border-radius: var(--radius-md); text-decoration: none; color: var(--text-main); font-weight: 600; transition: all 0.2s ease; cursor: pointer; }
+        .help-action-card:hover { border-color: var(--primary); background: var(--card-bg); color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow-premium); }
+        .help-icon-box { width: 40px; height: 40px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 8px; box-sizing: border-box; }
+        
+        .help-icon-box.phone { background-color: #2563eb; color: white; }
+        .help-icon-box.whatsapp { background-color: #25D366; color: white; }
+        .help-icon-box.instagram { background-color: #E1306C; color: white; }
+        .help-icon-box.email { background-color: #ea4335; color: white; }
+        .help-icon-box svg { width: 100%; height: 100%; fill: currentColor; }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(12px); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+        .modal-container { background: var(--card-bg); width: 95%; max-width: 1350px; max-height: 90vh; border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); overflow-y: auto; padding: 24px; position: relative; border: 1px solid var(--border-color); box-sizing: border-box; }
+        @media (min-width: 768px) { .modal-container { padding: 40px; } }
+        .modal-container.small-modal { max-width: 440px; padding: 32px; }
+
+        .close-modal-btn { position: absolute; top: 20px; right: 20px; background: var(--bg-color); border: none; font-size: 1.2rem; color: var(--text-muted); cursor: pointer; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        .auth-prompt-box { max-width: 360px; margin: 60px auto; text-align: center; }
+        
+        .admin-panel { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 24px; }
+        @media (min-width: 768px) { .admin-panel { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1200px) { .admin-panel { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1400px) { .admin-panel { grid-template-columns: repeat(4, 1fr); } }
+
+        .form-card { background: var(--sub-box-bg); border: 1px solid var(--border-color); padding: 20px; border-radius: var(--radius-lg); display: flex; flex-direction: column; justify-content: space-between; }
+        .form-card h3 { margin-top: 0; margin-bottom: 24px; color: var(--primary); font-size: var(--text-h3); font-weight: 700; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; }
+        .form-card form { margin: 0; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: var(--text-small); font-weight: 600; margin-bottom: 8px; color: var(--primary); text-transform: uppercase; }
+        .form-group input, .form-group select { width: 100%; padding: 11px 14px; border: 1px solid var(--border-dark); border-radius: var(--radius-sm); font-size: var(--text-body); box-sizing: border-box; background-color: var(--card-bg); color: var(--primary); }
+
+        .corrections-panel { margin-top: 48px; border-top: 1px solid var(--border-color); padding-top: 32px; }
+        .corrections-grid { display: grid; grid-template-columns: 1fr; gap: 24px; margin-top: 20px; }
+        @media (min-width: 1024px) { .corrections-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 1400px) { .corrections-grid { grid-template-columns: repeat(4, 1fr); } }
+
+        .corrections-subbox { background-color: var(--sub-box-bg); padding: 24px; border-radius: var(--radius-lg); border: 1px solid var(--border-color); overflow-x: auto; }
+        .corrections-list { width: 100%; border-collapse: collapse; font-size: var(--text-body); }
+        .corrections-list th, .corrections-list td { padding: 12px 10px; border-bottom: 1px solid var(--border-color); text-align: left;}
+        
+        .btn { width: 100%; padding: 12px; border: none; border-radius: var(--radius-sm); font-size: var(--text-body); font-weight: 600; cursor: pointer; color: white; transition: background 0.15s ease; }
+        .btn-deposit { background-color: var(--accent-deposit); }
+        .btn-other { background-color: var(--accent-other); }
+        .btn-withdraw { background-color: var(--accent-withdraw); }
+        .btn-welfare { background-color: var(--accent-welfare); }
+        .btn-auth { background-color: var(--primary); color: var(--card-bg); margin-top: 12px; }
+        .btn-secondary { background-color: var(--primary-light); }
+        .btn-delete-entry { background-color: transparent; color: var(--accent-withdraw); border: 1px solid #fecdd3; padding: 4px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: var(--text-small); }
+
+        .table-container { background: var(--card-bg); border-radius: var(--radius-lg); box-shadow: var(--shadow-premium); overflow-x: auto; margin-top: 20px; border: 1px solid var(--border-color); margin-bottom: 32px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: var(--text-body); min-width: 100%; }
+        th, td { padding: 16px 24px; border-bottom: 1px solid var(--border-color); }
+        th { background-color: var(--sub-box-bg); color: var(--text-muted); font-weight: 600; font-size: var(--text-small); }
+        td.amount-out { color: var(--accent-withdraw); font-weight: 600; }
+        
+        .welfare-event-block { margin-bottom: 40px; }
+        .welfare-header-title { font-size: var(--text-h3); color: var(--accent-welfare); font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border-color); padding-bottom: 8px; }
+        .welfare-sum-badge { font-size: var(--text-body); background: rgba(245, 158, 11, 0.15); color: var(--accent-welfare); padding: 4px 12px; border-radius: var(--radius-sm); font-weight: 700; }
+
+        .loading-text { color: var(--text-muted); padding: 32px; font-style: italic; text-align: center; }
+        footer { margin-top: 64px; border-top: 1px solid var(--border-color); padding-top: 24px; text-align: center; font-size: var(--text-body); color: var(--text-muted); font-weight: 500; }
+        footer a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        footer a:hover { text-underline-offset: 4px; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div id="site-loading-screen">
+    <div class="spinner-ring"></div>
+    <div class="loading-brand-text">Synchronizing Ledger Accounts...</div>
+</div>
+
+<div class="container">
+    <div class="archive-status-banner" id="historical-archive-alert-banner">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        <span><strong>Viewing Archived History Matrix:</strong> You are currently looking at records from an offline financial cycle pool. Live transactions can only be pushed to the latest cycle.</span>
+    </div>
+
+    <header>
+        <div id="header-brand-block">
+            <h1 id="brand-title-hook">St Joseph Gikumbo Catholic Church Youths</h1>
+            <p>Live accounting statement and contribution matrix</p>
+        </div>
+        
+        <button class="hamburger-btn" id="menu-toggle-btn" aria-label="Toggle navigation menu">
+            <div></div><div></div><div></div>
+        </button>
+
+        <nav class="navigation-drawer" id="nav-dropdown-drawer">
+            <div class="nav-item active-tab" id="nav-goto-home">Dashboard Overview</div>
+            <div class="nav-item" id="nav-goto-churches">Churches List</div>
+            <div class="nav-item" id="nav-goto-welfare">Welfare Contributions</div>
+            <div class="nav-item" id="nav-goto-other-sources">Other Sources</div>
+            <div class="nav-item" id="nav-goto-expenditures">Expenditures Ledger</div>
+            <div class="nav-item" id="nav-toggle-settings">Settings Options</div>
+            <div class="nav-item" id="nav-trigger-management" style="border-top: 1px solid var(--border-color); margin-top: 6px; padding-top: 14px; color: var(--accent-balance);">Management Center</div>
+        </nav>
+    </header>
+
+    <div class="settings-dropdown-panel" id="settings-drawer">
+        <button class="close-settings-panel-btn" id="close-settings-x-btn">&times;</button>
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="setting-theme">Visual UI Theme Accent</label>
+            <select id="setting-theme">
+                <option value="light">Enterprise Light</option>
+                <option value="dark">Deep Velvet Dark (Default)</option>
+                <option value="slate">Slate Gray Metallic</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+            <label for="setting-size">Interface Typography Scaling</label>
+            <select id="setting-size">
+                <option value="normal">Standard Font Ratio</option>
+                <option value="small">Compact Sizing</option>
+                <option value="large">Magnified Ratio</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="view-dashboard" class="spa-view active-view">
+        <div class="section-title">
+            <div class="section-title-text">Finance Caches Matrix Overview</div>
+            <div class="section-title-line"></div>
+            <div class="fiscal-year-selector-wrap">
+                <label for="filter-financial-year">Fiscal Year:</label>
+                <select id="filter-financial-year" class="fiscal-year-select"></select>
+            </div>
+        </div>
+        <section class="summary-bar">
+            <div class="summary-card balance"><div class="summary-title">Live Account Balance</div><div class="summary-value" id="ui-live-balance">KSh 0.00</div></div>
+            <div class="summary-card deposits"><div class="summary-title">Church Deposits</div><div class="summary-value" id="ui-total-deposits">KSh 0.00</div></div>
+            <div class="summary-card other-funds"><div class="summary-title">Other Sources</div><div class="summary-value" id="ui-total-other">KSh 0.00</div></div>
+            <div class="summary-card withdrawals"><div class="summary-title">Total Withdrawals</div><div class="summary-value" id="ui-total-withdrawals">KSh 0.00</div></div>
+        </section>
+    </div>
+
+    <div id="view-churches" class="spa-view">
+        <div class="view-back-bar"><button class="back-home-btn class-trigger-back-home">Back to Dashboard Overview</button></div>
+        <div class="section-title">Constituent Church Targets & Progress Matrix</div>
+        <main class="church-grid" id="main-church-grid-container"><div class="loading-text">Connecting to database...</div></main>
+    </div>
+
+    <div id="view-welfare" class="spa-view">
+        <div class="view-back-bar"><button class="back-home-btn class-trigger-back-home">Back to Dashboard Overview</button></div>
+        <div class="section-title">Welfare Activity Contribution Statements</div>
+        <div id="welfare-spreadsheet-workspace"><div class="loading-text">Assembling spreadsheet modules...</div></div>
+    </div>
+
+    <div id="view-other-sources" class="spa-view">
+        <div class="view-back-bar"><button class="back-home-btn class-trigger-back-home">Back to Dashboard Overview</button></div>
+        <div class="section-title">Other Sources of Funds (External Streams)</div>
+        <main class="church-grid" id="other-sources-funds-container"><div class="loading-text">Synchronizing streams...</div></main>
+    </div>
+
+    <div id="view-expenditures" class="spa-view">
+        <div class="view-back-bar"><button class="back-home-btn class-trigger-back-home">Back to Dashboard Overview</button></div>
+        <div class="section-title">Parish Youth Expenditure / Withdrawals Ledger</div>
+        <section class="table-container">
+            <table>
+                <thead><tr><th>Date</th><th>Purpose / Details</th><th>Approved By</th><th>Amount Drawn</th></tr></thead>
+                <tbody id="public-expenditure-table-body"><tr><td colspan="4" class="loading-text">Awaiting logs...</td></tr></tbody>
+            </table>
+        </section>
+    </div>
+
+    <footer>This website was created by <a href="#" id="footer-ig-link" target="_blank" rel="noopener noreferrer">Fabian</a></footer>
+</div>
+
+<button class="help-floating-trigger" id="help-float-btn" aria-label="Get assistance">
+    <svg viewBox="0 0 24 24"><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line><circle cx="12" cy="12" r="10"></circle></svg>
+</button>
+
+<div class="modal-overlay" id="help-modal">
+    <div class="modal-container small-modal">
+        <button class="close-modal-btn" id="close-help-btn">&times;</button>
+        <h2 style="color: var(--primary); margin-top: 0; margin-bottom: 6px; font-weight: 800;">Assistance Hub</h2>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px;">Select your preferred contact channel.</p>
+        <div class="help-matrix-grid">
+            <a href="tel:0143222527" class="help-action-card">
+                <div class="help-icon-box phone">
+                    <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.5 19.5 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+                <span>Call Treasurer</span>
+            </a>
+            <a href="https://wa.me/254143222527" target="_blank" rel="noopener noreferrer" class="help-action-card">
+                <div class="help-icon-box whatsapp">
+                    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L0 24l6.335-1.662c1.746.953 3.71 1.444 5.704 1.445h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z"/></svg>
+                </div>
+                <span>WhatsApp Message</span>
+            </a>
+            <a href="#" id="help-instagram-action" class="help-action-card">
+                <div class="help-icon-box instagram">
+                    <svg viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+                </div>
+                <span>Message on Instagram</span>
+            </a>
+            <a href="mailto:fabianngari153@gmail.com?subject=Inquiry" class="help-action-card">
+                <div class="help-icon-box email">
+                    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                </div>
+                <span>Send Email</span>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="options-modal">
+    <div class="modal-container">
+        <button class="close-modal-btn" id="close-options-btn">&times;</button>
+        
+        <div class="auth-prompt-box" id="auth-box">
+            <h2 style="color: var(--primary); margin-bottom: 8px; font-weight: 700;">Executive Access Required</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 28px;">Enter passkey authorization to log transactions.</p>
+            <div class="form-group" style="text-align: left;">
+                <label for="admin-passkey">Parish Admin Password</label>
+                <input type="password" id="admin-passkey" placeholder="••••••••" style="text-align: center; letter-spacing: 0.3em; font-size: 1.1rem; background: var(--card-bg);">
+            </div>
+            <button class="btn btn-auth" id="verify-auth-btn">Verify Credentials</button>
+        </div>
+
+        <div id="protected-management-content" style="display: none;">
+            <h2 style="color: var(--primary); margin-top: 0; font-weight: 800;">Management Control Panel</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin: -10px 0 24px 0;">Configure database entries across parish lines.</p>
+
+            <div class="admin-panel">
+                <div class="form-card">
+                    <h3>Log Church Deposit</h3>
+                    <form id="deposit-form">
+                        <div class="form-group"><label for="deposit-church">Select Local Church</label><select id="deposit-church" required><option value="">-- Choose Church --</option></select></div>
+                        <div class="form-group"><label for="deposit-amount">Amount (KSh)</label><input type="number" id="deposit-amount" placeholder="e.g. 5000" min="1" step="0.01" required></div>
+                        <div class="form-group"><label for="deposit-date">Date of Deposit</label><input type="date" id="deposit-date" required></div>
+                        <div class="form-group"><label for="deposit-by">Verified By (Treasurer)</label><input type="text" id="deposit-by" placeholder="Your Name" required></div>
+                        <button type="submit" class="btn btn-deposit">Submit Deposit Entry</button>
+                    </form>
+                </div>
+
+                <div class="form-card">
+                    <h3>Log Welfare Contribution</h3>
+                    <form id="welfare-form">
+                        <div class="form-group"><label for="welfare-event-title">Welfare Activity Title</label><input type="text" id="welfare-event-title" placeholder="e.g. Member Welfare, Fundraiser X" required></div>
+                        <div class="form-group"><label for="welfare-contributor">Contributor's Full Name</label><input type="text" id="welfare-contributor" placeholder="e.g. John Doe" required></div>
+                        <div class="form-group"><label for="welfare-church">Select Local Church</label><select id="welfare-church" required><option value="">-- Choose Church --</option></select></div>
+                        <div class="form-group"><label for="welfare-amount">Amount Contributed (KSh)</label><input type="number" id="welfare-amount" placeholder="e.g. 1000" min="1" step="0.01" required></div>
+                        <div class="form-group"><label for="welfare-date">Date Contributed</label><input type="date" id="welfare-date" required></div>
+                        <button type="submit" class="btn btn-welfare">Submit Welfare Entry</button>
+                    </form>
+                </div>
+
+                <div class="form-card">
+                    <h3>Log Other Source (External)</h3>
+                    <form id="other-source-form">
+                        <div class="form-group"><label for="other-source-name">Source Description</label><input type="text" id="other-source-name" placeholder="e.g. Car Wash, Harambee" required></div>
+                        <div class="form-group"><label for="other-amount">Amount (KSh)</label><input type="number" id="other-amount" placeholder="e.g. 12000" min="1" step="0.01" required></div>
+                        <div class="form-group"><label for="other-date">Date Received</label><input type="date" id="other-date" required></div>
+                        <button type="submit" class="btn btn-other">Log External Funds</button>
+                    </form>
+                </div>
+
+                <div class="form-card">
+                    <h3>Log Fund Withdrawal (Expense)</h3>
+                    <form id="withdrawal-form">
+                        <div class="form-group"><label for="withdraw-amount">Amount Drawn (KSh)</label><input type="number" id="withdraw-amount" placeholder="e.g. 3500" min="1" step="0.01" required></div>
+                        <div class="form-group"><label for="withdraw-date">Date of Withdrawal</label><input type="date" id="withdraw-date" required></div>
+                        <div class="form-group"><label for="withdraw-purpose">Purpose Description</label><input type="text" id="withdraw-purpose" placeholder="e.g. Sound equipment" required></div>
+                        <div class="form-group"><label for="withdraw-by">Approved By</label><input type="text" id="withdraw-by" placeholder="e.g. Patron & Chair" required></div>
+                        <button type="submit" class="btn btn-withdraw">Log Withdrawal Record</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="admin-panel" style="grid-template-columns: 1fr;">
+                <div class="form-card">
+                    <h3>System Configurations</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+                        <div style="padding-bottom: 12px; border-bottom: 1px dashed var(--border-color);">
+                            <h4 style="margin: 0 0 12px 0; font-size: var(--text-body); color: var(--primary);">Update Security Passkeys</h4>
+                            <div id="main-admin-only-tools" style="display:none;">
+                                <div class="form-group"><label style="font-size: 11px;">Master Password</label><input type="password" id="setup-master-passkey" placeholder="Change master password"></div>
+                                <div class="form-group"><label style="font-size: 11px;">Assistant Password</label><input type="text" id="setup-assistant-passkey" placeholder="Enter assistant passkey"></div>
+                                <button type="button" class="btn btn-secondary" id="save-assistant-key-btn" style="padding: 8px;">Save Passkeys</button>
+                            </div>
+                            <div id="assistant-admin-restricted-notice" style="font-size: var(--text-small); color: var(--accent-withdraw); display:none; font-style: italic;">
+                                🔒 Locked: Assistant administrators cannot alter configuration passkeys.
+                            </div>
+                        </div>
+
+                        <div style="padding-bottom: 12px; border-bottom: 1px dashed var(--border-color);">
+                            <h4 style="margin: 0 0 12px 0; font-size: var(--text-body); color: var(--primary);">Add New Financial Year</h4>
+                            <div class="form-group"><input type="text" id="setup-new-year-input" placeholder="e.g. FY 2026/2027"></div>
+                            <button type="button" class="btn btn-auth" id="save-new-year-btn" style="padding: 8px; margin-top: 0;">Activate Year</button>
+                        </div>
+
+                        <div>
+                            <h4 style="margin: 0 0 8px 0; font-size: var(--text-body); color: var(--accent-withdraw);">Wipe Selected Financial Year</h4>
+                            <p style="font-size: var(--text-small); color: var(--text-muted); margin: 0 0 12px 0; line-height: 1.3;">Permanently deletes the currently selected fiscal track and all connected transaction metrics.</p>
+                            <button type="button" class="btn" id="purge-active-year-btn" style="padding: 8px; background-color: transparent; border: 1px solid var(--accent-withdraw); color: var(--accent-withdraw);">Delete Current Year</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="corrections-panel">
+                <h3 style="margin-top:0; color:var(--primary); font-weight:700;">Data Integrity Audit Entries</h3>
+                <div class="corrections-grid">
+                    <div class="corrections-subbox">
+                        <h4 style="color:var(--accent-deposit);">Deposit Logs Rollback</h4>
+                        <table class="corrections-list">
+                            <thead><tr><th>Date</th><th>Church</th><th>Amount</th><th>Action</th></tr></thead>
+                            <tbody id="corrections-deposits-body"><tr><td colspan="4" style="text-align:center; padding: 20px 0;">Loading logs...</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="corrections-subbox">
+                        <h4 style="color:var(--accent-welfare);">Welfare Logs Rollback</h4>
+                        <table class="corrections-list">
+                            <thead><tr><th>Date</th><th>Name/Event</th><th>Amount</th><th>Action</th></tr></thead>
+                            <tbody id="corrections-welfare-body"><tr><td colspan="4" style="text-align:center; padding: 20px 0;">Loading logs...</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="corrections-subbox">
+                        <h4 style="color:var(--accent-other);">Other Funds Rollback</h4>
+                        <table class="corrections-list">
+                            <thead><tr><th>Date</th><th>Source</th><th>Amount</th><th>Action</th></tr></thead>
+                            <tbody id="corrections-other-body"><tr><td colspan="4" style="text-align:center; padding: 20px 0;">Loading logs...</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div class="corrections-subbox">
+                        <h4 style="color:var(--accent-withdraw);">Expenditure Rollback</h4>
+                        <table class="corrections-list">
+                            <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Action</th></tr></thead>
+                            <tbody id="corrections-withdrawals-body"><tr><td colspan="4" style="text-align:center; padding: 20px 0;">Loading logs...</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, onSnapshot, query, orderBy, doc, runTransaction, addDoc, deleteDoc, setDoc, getDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyD39hGRqhplmHMZK_rNE78IKHRR4AyK4eM",
+    authDomain: "finance-e3cf8.firebaseapp.com",
+    projectId: "finance-e3cf8",
+    storageBucket: "finance-e3cf8.firebasestorage.app",
+    messagingSenderId: "905574727390",
+    appId: "1:905574727390:web:6f1c08cfd583db97594c4f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  let allDepositsRaw = [];
+  let allWelfareRaw = [];
+  let allOtherFundsRaw = [];
+  let allWithdrawalsRaw = [];
+  let localChurchesStaticList = [];
+  let activeYearsGlobalList = [];
+
+  let chosenActiveFinancialYear = localStorage.getItem('parish-active-fiscal-year') || "FY 2025/2026";
+  let dynamicMasterPasswordCached = "";
+  let dynamicAssistantPasswordCached = "";
+  let currentSessionVerifiedUserIsMaster = false; 
+
+  let totalDeposits = 0;
+  let totalWelfare = 0;
+  let totalOtherFunds = 0;
+  let totalWithdrawals = 0;
+
+  let churchesLoaded = false;
+  let welfareLoaded = false;
+  let otherFundsLoaded = false;
+  let withdrawalsLoaded = false;
+
+  const menuToggleBtn = document.getElementById('menu-toggle-btn');
+  const navDropdownDrawer = document.getElementById('nav-dropdown-drawer');
+  const settingsDrawer = document.getElementById('settings-drawer');
+  const closeSettingsXBtn = document.getElementById('close-settings-x-btn');
+  const modal = document.getElementById('options-modal');
+  const helpModal = document.getElementById('help-modal');
+  const helpFloatBtn = document.getElementById('help-float-btn');
+  const closeHelpBtn = document.getElementById('close-help-btn');
+  const authBox = document.getElementById('auth-box');
+  const adminContent = document.getElementById('protected-management-content');
+  const passkeyInput = document.getElementById('admin-passkey');
+  const themeSelect = document.getElementById('setting-theme');
+  const sizeSelect = document.getElementById('setting-size');
+  const loadingScreen = document.getElementById('site-loading-screen');
+  const publicExpTableBody = document.getElementById('public-expenditure-table-body');
+  const yearFilterDropdown = document.getElementById('filter-financial-year');
+  const historicalArchiveAlertBanner = document.getElementById('historical-archive-alert-banner');
+
+  const showSystemLoadingBlocker = () => {
+      if (loadingScreen) {
+          loadingScreen.style.visibility = 'visible';
+          loadingScreen.style.opacity = '1';
+      }
+  };
+
+  const checkInitialDataSyncLoad = () => {
+      if (churchesLoaded && withdrawalsLoaded && otherFundsLoaded && welfareLoaded) {
+          if (loadingScreen) {
+              loadingScreen.style.opacity = '0';
+              setTimeout(() => { loadingScreen.style.visibility = 'hidden'; }, 400);
+          }
+      }
+  };
+
+  const allViews = document.querySelectorAll('.spa-view');
+  const allTabs = document.querySelectorAll('.nav-item');
+
+  const switchActiveSPAView = (targetViewId, activeTabElement) => {
+      allViews.forEach(view => view.classList.remove('active-view'));
+      allTabs.forEach(tab => tab.classList.remove('active-tab'));
+      const targetView = document.getElementById(targetViewId);
+      if(targetView) targetView.classList.add('active-view');
+      if(activeTabElement) activeTabElement.classList.add('active-tab');
+  };
+
+  const closeMenuRoutine = () => {
+      menuToggleBtn.classList.remove('active');
+      navDropdownDrawer.style.display = 'none';
+  };
+
+  menuToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (menuToggleBtn.classList.contains('active')) { closeMenuRoutine(); } 
+      else { menuToggleBtn.classList.add('active'); navDropdownDrawer.style.display = 'block'; settingsDrawer.style.display = 'none'; }
+  });
+
+  document.addEventListener('click', (e) => {
+      if (!navDropdownDrawer.contains(e.target) && e.target !== menuToggleBtn) { closeMenuRoutine(); }
+      if (!settingsDrawer.contains(e.target) && e.target !== document.getElementById('nav-toggle-settings')) { settingsDrawer.style.display = 'none'; }
+  });
+
+  closeSettingsXBtn.addEventListener('click', () => { settingsDrawer.style.display = 'none'; });
+
+  document.getElementById('nav-goto-home').addEventListener('click', (e) => { switchActiveSPAView('view-dashboard', e.currentTarget); closeMenuRoutine(); });
+  document.getElementById('brand-title-hook').addEventListener('click', () => { switchActiveSPAView('view-dashboard', document.getElementById('nav-goto-home')); });
+  document.getElementById('nav-goto-churches').addEventListener('click', (e) => { switchActiveSPAView('view-churches', e.currentTarget); closeMenuRoutine(); });
+  document.getElementById('nav-goto-welfare').addEventListener('click', (e) => { switchActiveSPAView('view-welfare', e.currentTarget); closeMenuRoutine(); });
+  document.getElementById('nav-goto-other-sources').addEventListener('click', (e) => { switchActiveSPAView('view-other-sources', e.currentTarget); closeMenuRoutine(); });
+  document.getElementById('nav-goto-expenditures').addEventListener('click', (e) => { switchActiveSPAView('view-expenditures', e.currentTarget); closeMenuRoutine(); });
+  document.querySelectorAll('.class-trigger-back-home').forEach(btn => { btn.addEventListener('click', () => { switchActiveSPAView('view-dashboard', document.getElementById('nav-goto-home')); }); });
+  
+  document.getElementById('nav-toggle-settings').addEventListener('click', (e) => {
+      e.stopPropagation();
+      settingsDrawer.style.display = settingsDrawer.style.display === 'grid' ? 'none' : 'grid';
+      closeMenuRoutine();
+  });
+
+  document.getElementById('nav-trigger-management').addEventListener('click', () => { 
+      modal.classList.add('active'); 
+      const today = new Date().toISOString().split('T')[0]; 
+      document.getElementById('deposit-date').value = today; 
+      document.getElementById('welfare-date').value = today; 
+      document.getElementById('other-date').value = today; 
+      document.getElementById('withdraw-date').value = today; 
+      closeMenuRoutine(); 
+  });
+  
+  helpFloatBtn.addEventListener('click', () => { helpModal.classList.add('active'); });
+  closeHelpBtn.addEventListener('click', () => { helpModal.classList.remove('active'); });
+
+  document.getElementById('help-instagram-action').addEventListener('click', function(e) {
+      e.preventDefault();
+      window.open("https://www.instagram.com/mr_fabs.1", '_blank');
+  });
+
+  document.getElementById('footer-ig-link').addEventListener('click', function(e) { e.preventDefault(); window.open("https://www.instagram.com/mr_fabs.1", '_blank'); });
+
+  themeSelect.addEventListener('change', (e) => { document.documentElement.setAttribute('data-theme', e.target.value); localStorage.setItem('parish-ui-theme', e.target.value); settingsDrawer.style.display = 'none'; });
+  sizeSelect.addEventListener('change', (e) => { document.documentElement.setAttribute('data-size', e.target.value); localStorage.setItem('parish-ui-size', e.target.value); settingsDrawer.style.display = 'none'; });
+
+  const closeModalRoutine = () => {
+      modal.classList.remove('active');
+      passkeyInput.value = '';
+      authBox.style.display = 'block';
+      adminContent.style.display = 'none';
+      currentSessionVerifiedUserIsMaster = false; 
+      document.getElementById('main-admin-only-tools').style.display = "none";
+      document.getElementById('assistant-admin-restricted-notice').style.display = "none";
+  };
+  document.getElementById('close-options-btn').addEventListener('click', closeModalRoutine);
+
+  document.getElementById('verify-auth-btn').addEventListener('click', () => {
+      const entryKey = passkeyInput.value.trim();
+      if(dynamicMasterPasswordCached !== "" && entryKey === dynamicMasterPasswordCached) {
+          currentSessionVerifiedUserIsMaster = true; 
+          authBox.style.display = 'none';
+          adminContent.style.display = 'block';
+          document.getElementById('main-admin-only-tools').style.display = "block";
+          document.getElementById('assistant-admin-restricted-notice').style.display = "none";
+      } else if (dynamicAssistantPasswordCached !== "" && entryKey === dynamicAssistantPasswordCached) {
+          currentSessionVerifiedUserIsMaster = false; 
+          authBox.style.display = 'none';
+          adminContent.style.display = 'block';
+          document.getElementById('main-admin-only-tools').style.display = "none";
+          document.getElementById('assistant-admin-restricted-notice').style.display = "block";
+      } else {
+          alert("Incorrect verification key code!");
+          passkeyInput.value = '';
+      }
+  });
+
+  onSnapshot(doc(db, "system_configurations", "security_matrix"), (snapshot) => {
+      if(snapshot.exists()) {
+          const sData = snapshot.data();
+          dynamicMasterPasswordCached = sData.master_password || "@Fabian"; 
+          dynamicAssistantPasswordCached = sData.assistant_password || "";
+          document.getElementById('setup-master-passkey').value = dynamicMasterPasswordCached;
+          document.getElementById('setup-assistant-passkey').value = dynamicAssistantPasswordCached;
+      } else {
+          dynamicMasterPasswordCached = "@Fabian";
+          setDoc(doc(db, "system_configurations", "security_matrix"), { master_password: "@Fabian", assistant_password: "" });
+      }
+  });
+
+  const switchFinancialYearAndRefreshUI = (targetYear) => {
+      chosenActiveFinancialYear = targetYear;
+      localStorage.setItem('parish-active-fiscal-year', chosenActiveFinancialYear);
+      if(yearFilterDropdown.value !== chosenActiveFinancialYear) {
+          yearFilterDropdown.value = chosenActiveFinancialYear;
+      }
+      processCalculatedMetricsAndRebuildUIUI();
+  };
+
+  onSnapshot(collection(db, "financial_years"), (snapshot) => {
+      yearFilterDropdown.innerHTML = "";
+      activeYearsGlobalList = [];
+      snapshot.forEach(doc => { activeYearsGlobalList.push(doc.id); });
+      if(!activeYearsGlobalList.includes("FY 2025/2026")) { activeYearsGlobalList.unshift("FY 2025/2026"); }
+      activeYearsGlobalList.sort().reverse(); 
+      
+      activeYearsGlobalList.forEach(year => {
+          const opt = document.createElement('option');
+          opt.value = year; opt.textContent = year;
+          if(year === chosenActiveFinancialYear) opt.selected = true;
+          yearFilterDropdown.appendChild(opt);
+      });
+
+      if(!activeYearsGlobalList.includes(chosenActiveFinancialYear)) {
+          chosenActiveFinancialYear = activeYearsGlobalList[0] || "FY 2025/2026";
+      }
+      switchFinancialYearAndRefreshUI(chosenActiveFinancialYear);
+  });
+
+  yearFilterDropdown.addEventListener('change', (e) => {
+      switchFinancialYearAndRefreshUI(e.target.value);
+  });
+
+  document.getElementById('save-assistant-key-btn').addEventListener('click', async () => {
+      const targetMaster = document.getElementById('setup-master-passkey').value.trim();
+      const targetAssist = document.getElementById('setup-assistant-passkey').value.trim();
+      try {
+          await setDoc(doc(db, "system_configurations", "security_matrix"), { 
+              master_password: targetMaster,
+              assistant_password: targetAssist 
+          }, { merge: true });
+          alert("System access control passkeys updated successfully!");
+      } catch(err) { alert("Error saving configurations: " + err); }
+  });
+
+  document.getElementById('save-new-year-btn').addEventListener('click', async () => {
+      const inputYearField = document.getElementById('setup-new-year-input');
+      const nextYearString = inputYearField.value.trim();
+      if(!nextYearString) { alert("Please provide a valid fiscal year framework text!"); return; }
+      try {
+          showSystemLoadingBlocker();
+          await setDoc(doc(db, "financial_years", nextYearString), { created_at: new Date().toISOString() });
+          alert(`Tracking window ${nextYearString} initialized!`);
+          inputYearField.value = ""; 
+          closeModalRoutine();
+          switchFinancialYearAndRefreshUI(nextYearString);
+      } catch(err) { 
+          alert("Failed adding timeline node: " + err); 
+          checkInitialDataSyncLoad();
+      }
+  });
+
+  document.getElementById('purge-active-year-btn').addEventListener('click', async () => {
+      if (!currentSessionVerifiedUserIsMaster) {
+          const masterReAuthChallenge = prompt("🛡️ Master Authorization Required. Please enter the main admin password to continue:");
+          if (masterReAuthChallenge !== dynamicMasterPasswordCached) { alert("Purge Denied: Invalid Master Password."); return; }
+      } else {
+          const finalPromptConfirmation = prompt(`🚨 EXTREME ADMINISTRATIVE WARNING!\nThis will permanently delete "${chosenActiveFinancialYear}" data arrays.\n\nType "DELETE" to execute:`);
+          if (finalPromptConfirmation !== "DELETE") { alert("Operation aborted."); return; }
+      }
+      try {
+          showSystemLoadingBlocker();
+          const targetPurgeYear = chosenActiveFinancialYear;
+          const targetedDeposits = allDepositsRaw.filter(d => (d.financial_year || "FY 2025/2026") === targetPurgeYear);
+          const targetedWelfare = allWelfareRaw.filter(w => (w.financial_year || "FY 2025/2026") === targetPurgeYear);
+          const targetedOtherSources = allOtherFundsRaw.filter(o => (o.financial_year || "FY 2025/2026") === targetPurgeYear);
+          const targetedWithdrawals = allWithdrawalsRaw.filter(w => (w.financial_year || "FY 2025/2026") === targetPurgeYear);
+          
+          const batch = writeBatch(db);
+          targetedDeposits.forEach(d => batch.delete(doc(db, "youth_deposits", d.id)));
+          targetedWelfare.forEach(w => batch.delete(doc(db, "youth_welfare", w.id)));
+          targetedOtherSources.forEach(o => batch.delete(doc(db, "other_sources_funds", o.id)));
+          targetedWithdrawals.forEach(w => batch.delete(doc(db, "youth_withdrawals", w.id)));
+          batch.delete(doc(db, "financial_years", targetPurgeYear));
+          
+          await batch.commit();
+          alert("Data structures purged cleanly.");
+          closeModalRoutine();
+      } catch (err) { 
+          alert("Error cleaning structures: " + err); 
+      } finally { 
+          checkInitialDataSyncLoad(); 
+      }
+  });
+
+  onSnapshot(collection(db, "local_churches"), (snapshot) => {
+      localChurchesStaticList = [];
+      const depositSelect = document.getElementById('deposit-church'); 
+      const welfareSelect = document.getElementById('welfare-church');
+      if (depositSelect) depositSelect.innerHTML = '<option value="">-- Choose Church --</option>';
+      if (welfareSelect) welfareSelect.innerHTML = '<option value="">-- Choose Church --</option>';
+      
+      snapshot.docs.sort((a, b) => a.data().church_name.localeCompare(b.data().church_name)).forEach((doc) => {
+          const data = doc.data();
+          localChurchesStaticList.push({ id: doc.id, church_name: data.church_name, target_amount: data.target_amount || 0 });
+          if (depositSelect) {
+              const option = document.createElement('option'); option.value = doc.id; option.textContent = data.church_name;
+              depositSelect.appendChild(option);
+          }
+          if (welfareSelect) {
+              const option = document.createElement('option'); option.value = doc.id; option.textContent = data.church_name;
+              welfareSelect.appendChild(option);
+          }
+      });
+      churchesLoaded = true; 
+      processCalculatedMetricsAndRebuildUIUI();
+  });
+
+  onSnapshot(collection(db, "youth_deposits"), (snapshot) => {
+      allDepositsRaw = [];
+      snapshot.forEach(doc => { const data = doc.data(); if(data.verified_by === "System Init") return; allDepositsRaw.push({ id: doc.id, ...data }); });
+      processCalculatedMetricsAndRebuildUIUI();
+  });
+
+  onSnapshot(collection(db, "youth_welfare"), (snapshot) => {
+      allWelfareRaw = [];
+      snapshot.forEach(doc => { allWelfareRaw.push({ id: doc.id, ...doc.data() }); });
+      welfareLoaded = true;
+      processCalculatedMetricsAndRebuildUIUI();
+  });
+
+  onSnapshot(query(collection(db, "other_sources_funds"), orderBy("date_received", "desc")), (snapshot) => {
+      allOtherFundsRaw = []; snapshot.forEach(doc => { allOtherFundsRaw.push({ id: doc.id, ...doc.data() }); });
+      otherFundsLoaded = true; 
+      processCalculatedMetricsAndRebuildUIUI();
+  });
+
+  onSnapshot(query(collection(db, "youth_withdrawals"), orderBy("date_spent", "desc")), (snapshot) => {
+      allWithdrawalsRaw = [];
+      snapshot.forEach(doc => { const data = doc.data(); if(data.purpose === "System Init") return; allWithdrawalsRaw.push({ id: doc.id, ...data }); });
+      withdrawalsLoaded = true; 
+      processCalculatedMetricsAndRebuildUIUI();
+  });
+
+  function processCalculatedMetricsAndRebuildUIUI() {
+      const latestRegisteredFiscalYear = activeYearsGlobalList[0] || "FY 2025/2026";
+      historicalArchiveAlertBanner.style.display = (chosenActiveFinancialYear !== latestRegisteredFiscalYear) ? 'flex' : 'none';
+
+      const processedDeposits = allDepositsRaw.filter(d => (d.financial_year || "FY 2025/2026") === chosenActiveFinancialYear);
+      const processedWelfare = allWelfareRaw.filter(w => (w.financial_year || "FY 2025/2026") === chosenActiveFinancialYear);
+      const processedOtherSources = allOtherFundsRaw.filter(o => (o.financial_year || "FY 2025/2026") === chosenActiveFinancialYear);
+      const processedWithdrawals = allWithdrawalsRaw.filter(w => (w.financial_year || "FY 2025/2026") === chosenActiveFinancialYear);
+
+      totalOtherFunds = processedOtherSources.reduce((sum, item) => sum + (item.amount || 0), 0);
+      totalWithdrawals = processedWithdrawals.reduce((sum, item) => sum + (item.amount || 0), 0);
+      totalWelfare = processedWelfare.reduce((sum, item) => sum + (item.amount || 0), 0);
+
+      const churchDepositAggregationMap = {};
+      localChurchesStaticList.forEach(c => { churchDepositAggregationMap[c.id] = 0; });
+      
+      totalDeposits = 0;
+      processedDeposits.forEach(dep => {
+          if(churchDepositAggregationMap[dep.church_id] !== undefined) { churchDepositAggregationMap[dep.church_id] += (dep.amount_paid || 0); }
+          totalDeposits += (dep.amount_paid || 0);
+      });
+
+      // Welfare funds are kept isolated from the main general cache operations balance
+      const liveBalance = (totalDeposits + totalOtherFunds) - totalWithdrawals;
+      document.getElementById('ui-total-deposits').innerText = `KSh ${totalDeposits.toLocaleString()}.00`;
+      document.getElementById('ui-total-other').innerText = `KSh ${totalOtherFunds.toLocaleString()}.00`;
+      document.getElementById('ui-total-withdrawals').innerText = `KSh ${totalWithdrawals.toLocaleString()}.00`;
+      document.getElementById('ui-live-balance').innerText = `KSh ${liveBalance.toLocaleString()}.00`;
+
+      // Build Churches List Layout Views with Remaining Target metrics
+      const gridContainer = document.getElementById('main-church-grid-container');
+      if (gridContainer) {
+          gridContainer.innerHTML = '';
+          localChurchesStaticList.forEach(church => {
+              const deposited = churchDepositAggregationMap[church.id] || 0;
+              const remaining = church.target_amount - deposited;
+              const precisePct = church.target_amount > 0 ? (deposited / church.target_amount) * 100 : 0;
+              const displayPctString = precisePct % 1 === 0 ? precisePct.toFixed(0) : precisePct.toFixed(1);
+              const progressPercent = Math.min(precisePct, 100);
+              
+              let remainingDisplayRow = `<div class="financial-row"><span class="label">Remaining Target</span><span class="value rem">KSh ${remaining.toLocaleString()}</span></div>`;
+              let badgeStatusClass = 'church-pct-badge';
+              if (remaining <= 0) {
+                  remainingDisplayRow = `<div class="financial-row"><span class="label">Remaining Target</span><span class="value achieved">Target Achieved 🎉</span></div>`;
+                  badgeStatusClass = 'church-pct-badge complete';
+              }
+
+              const card = document.createElement('div'); card.className = 'church-card';
+              card.innerHTML = `
+                  <div class="church-header-row">
+                      <div class="church-name">${church.church_name} Local Church</div>
+                      <span class="${badgeStatusClass}">${displayPctString}%</span>
+                  </div>
+                  <div class="financial-row"><span class="label">Target Amount</span><span class="value">KSh ${church.target_amount.toLocaleString()}</span></div>
+                  <div class="financial-row"><span class="label">Total Deposited</span><span class="value in">KSh ${deposited.toLocaleString()}</span></div>
+                  ${remainingDisplayRow}
+                  <div class="progress-container"><div class="progress-bar" style="width: ${progressPercent}%;"></div></div>
+              `;
+              gridContainer.appendChild(card);
+          });
+      }
+
+      // Build Welfare Tab (Organized Spreadsheets based on Event Headings)
+      const welfareWorkspace = document.getElementById('welfare-spreadsheet-workspace');
+      if (welfareWorkspace) {
+          welfareWorkspace.innerHTML = '';
+          if (processedWelfare.length === 0) {
+              welfareWorkspace.innerHTML = `<div class="loading-text">No welfare activity contributions logged for ${chosenActiveFinancialYear}.</div>`;
+          } else {
+              const groupedWelfare = {};
+              processedWelfare.forEach(item => {
+                  const title = item.event_title || "General Welfare Activity Pool";
+                  if (!groupedWelfare[title]) groupedWelfare[title] = [];
+                  groupedWelfare[title].push(item);
+              });
+
+              for (const [eventHeading, contributionsArray] of Object.entries(groupedWelfare)) {
+                  const currentEventTotal = contributionsArray.reduce((s, c) => s + (c.amount || 0), 0);
+                  
+                  const block = document.createElement('div');
+                  block.className = 'welfare-event-block';
+                  
+                  let tableRowsHtml = '';
+                  contributionsArray.forEach(c => {
+                      tableRowsHtml += `
+                          <tr>
+                              <td style="color: var(--primary); font-weight:600;">${c.contributor_name}</td>
+                              <td>${c.church_name}</td>
+                              <td>${c.date_contributed}</td>
+                              <td><span class="status-pill welfare">KSh ${(c.amount || 0).toLocaleString()}</span></td>
+                          </tr>
+                      `;
+                  });
+
+                  block.innerHTML = `
+                      <div class="welfare-header-title">
+                          <span>📊 ${eventHeading}</span>
+                          <span class="welfare-sum-badge">Total: KSh ${currentEventTotal.toLocaleString()}</span>
+                      </div>
+                      <div class="table-container">
+                          <table>
+                              <thead>
+                                  <tr>
+                                      <th>Contributor's Name</th>
+                                      <th>Local Church Origin</th>
+                                      <th>Date Contributed</th>
+                                      <th>Amount Logged</th>
+                                  </tr>
+                              </thead>
+                              <tbody>${tableRowsHtml}</tbody>
+                          </table>
+                      </div>
+                  `;
+                  welfareWorkspace.appendChild(block);
+              }
+          }
+      }
+
+      const otherContainer = document.getElementById('other-sources-funds-container');
+      if (otherContainer) {
+          otherContainer.innerHTML = '';
+          if (processedOtherSources.length === 0) { otherContainer.innerHTML = `<div class="loading-text">No external fund deposits logged for ${chosenActiveFinancialYear}.</div>`; } 
+          else {
+              processedOtherSources.forEach(data => {
+                  const card = document.createElement('div'); card.className = 'church-card';
+                  card.innerHTML = `<div class="church-name">${data.source_name}</div><div class="financial-row"><span class="label">Date Logged</span><span class="value">${data.date_received}</span></div><div class="financial-row"><span class="label">Amount Deposited</span><span class="value other">KSh ${(data.amount || 0).toLocaleString()}</span></div>`;
+                  otherContainer.appendChild(card);
+              });
+          }
+      }
+
+      if (publicExpTableBody) {
+          publicExpTableBody.innerHTML = '';
+          if (processedWithdrawals.length === 0) { publicExpTableBody.innerHTML = `<tr><td colspan="4" class="loading-text">No withdrawal records found.</td></tr>`; } 
+          else {
+              processedWithdrawals.forEach(data => {
+                  const row = document.createElement('tr');
+                  row.innerHTML = `<td>${data.date_spent}</td><td style="color: var(--primary); font-weight: 500;">${data.purpose}</td><td>${data.approved_by}</td><td><span class="status-pill withdraw">- KSh ${(data.amount || 0).toLocaleString()}</span></td>`;
+                  publicExpTableBody.appendChild(row);
+              });
+          }
+      }
+      buildAdminRollbackManagementTables(processedDeposits, processedWelfare, processedOtherSources, processedWithdrawals);
+      checkInitialDataSyncLoad();
+  }
+
+  function buildAdminRollbackManagementTables(deposits, welfare, otherSources, withdrawals) {
+      const correctionsDepositsBody = document.getElementById('corrections-deposits-body');
+      const correctionsWelfareBody = document.getElementById('corrections-welfare-body');
+      const correctionsOtherBody = document.getElementById('corrections-other-body');
+      const correctionsWithdrawBody = document.getElementById('corrections-withdrawals-body');
+
+      if(correctionsDepositsBody) {
+          correctionsDepositsBody.innerHTML = '';
+          if(deposits.length === 0) { correctionsDepositsBody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:15px; color:var(--text-muted);">No records found</td></tr>`; }
+          else {
+              deposits.forEach(data => {
+                  const tr = document.createElement('tr');
+                  tr.innerHTML = `<td>${data.date_paid}</td><td><span style="color: var(--primary); font-weight:500;">${data.church_name}</span></td><td><span class="status-pill deposit">KSh ${data.amount_paid.toLocaleString()}</span></td><td><button class="btn-delete-entry btn-delete-deposit" data-id="${data.id}">Delete</button></td>`;
+                  correctionsDepositsBody.appendChild(tr);
+              });
+              document.querySelectorAll('.btn-delete-deposit').forEach(btn => btn.addEventListener('click', async (e) => {
+                  if(!confirm("Erase this entry?")) return;
+                  await deleteDoc(doc(db, "youth_deposits", e.target.getAttribute('data-id')));
+              }));
+          }
+      }
+
+      if(correctionsWelfareBody) {
+          correctionsWelfareBody.innerHTML = '';
+          if(welfare.length === 0) { correctionsWelfareBody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:15px; color:var(--text-muted);">No records found</td></tr>`; }
+          else {
+              welfare.forEach(data => {
+                  const tr = document.createElement('tr');
+                  tr.innerHTML = `<td>${data.date_contributed}</td><td><span style="color: var(--primary); font-weight:500; font-size:11px;">${data.contributor_name} (${data.event_title})</span></td><td><span class="status-pill welfare">KSh ${data.amount.toLocaleString()}</span></td><td><button class="btn-delete-entry btn-delete-welfare" data-id="${data.id}">Delete</button></td>`;
+                  correctionsWelfareBody.appendChild(tr);
+              });
+              document.querySelectorAll('.btn-delete-welfare').forEach(btn => btn.addEventListener('click', async (e) => {
+                  if(!confirm("Delete this welfare payment trace entry?")) return;
+                  await deleteDoc(doc(db, "youth_welfare", e.target.getAttribute('data-id')));
+              }));
+          }
+      }
+
+      if(correctionsOtherBody) {
+          correctionsOtherBody.innerHTML = '';
+          if(otherSources.length === 0) { correctionsOtherBody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:15px; color:var(--text-muted);">No records found</td></tr>`; }
+          else {
+              otherSources.forEach(data => {
+                  const tr = document.createElement('tr');
+                  tr.innerHTML = `<td>${data.date_received}</td><td><span style="color: var(--primary); font-weight:500;">${data.source_name}</span></td><td><span class="status-pill other">KSh ${data.amount.toLocaleString()}</span></td><td><button class="btn-delete-entry btn-delete-other" data-id="${data.id}">Delete</button></td>`;
+                  correctionsOtherBody.appendChild(tr);
+              });
+              document.querySelectorAll('.btn-delete-other').forEach(btn => btn.addEventListener('click', async (e) => {
+                  if(!confirm("Erase this record?")) return;
+                  await deleteDoc(doc(db, "other_sources_funds", e.target.getAttribute('data-id')));
+              }));
+          }
+      }
+
+      if(correctionsWithdrawBody) {
+          correctionsWithdrawBody.innerHTML = '';
+          if(withdrawals.length === 0) { correctionsWithdrawBody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:15px; color:var(--text-muted);">No records found</td></tr>`; }
+          else {
+              withdrawals.forEach(data => {
+                  const tr = document.createElement('tr');
+                  tr.innerHTML = `<td>${data.date_spent}</td><td><span style="color: var(--primary); font-weight:500;">${data.purpose}</span></td><td><span class="status-pill withdraw">KSh ${data.amount.toLocaleString()}</span></td><td><button class="btn-delete-entry btn-delete-withdrawal" data-id="${data.id}">Delete</button></td>`;
+                  correctionsWithdrawBody.appendChild(tr);
+              });
+              document.querySelectorAll('.btn-delete-withdrawal').forEach(btn => btn.addEventListener('click', async (e) => {
+                  if(!confirm("Erase this record?")) return;
+                  await deleteDoc(doc(db, "youth_withdrawals", e.target.getAttribute('data-id')));
+              }));
+          }
+      }
+  }
+
+  document.getElementById('deposit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const churchId = document.getElementById('deposit-church').value;
+      const amount = Number(document.getElementById('deposit-amount').value);
+      const chosenDate = document.getElementById('deposit-date').value;
+      const verifiedBy = document.getElementById('deposit-by').value;
+      
+      const targetChurchObj = localChurchesStaticList.find(c => c.id === churchId);
+      if(!targetChurchObj) { alert("Error: Selected church structure could not be verified in local cache."); return; }
+
+      if(!confirm(`Log collection entry of KSh ${amount.toLocaleString()} for ${targetChurchObj.church_name}?`)) return;
+
+      try {
+          await addDoc(collection(db, "youth_deposits"), {
+              church_id: churchId,
+              church_name: targetChurchObj.church_name,
+              amount_paid: amount,
+              date_paid: chosenDate,
+              verified_by: verifiedBy,
+              financial_year: chosenActiveFinancialYear
+          });
+          alert("Deposit processed perfectly!");
+          document.getElementById('deposit-form').reset();
+          closeModalRoutine();
+       } catch (err) { alert("Database upload failure: " + err); }
+  });
+
+  document.getElementById('welfare-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const eventTitle = document.getElementById('welfare-event-title').value.trim();
+      const contributorName = document.getElementById('welfare-contributor').value.trim();
+      const churchId = document.getElementById('welfare-church').value;
+      const amount = Number(document.getElementById('welfare-amount').value);
+      const dateContributed = document.getElementById('welfare-date').value;
+
+      const targetChurchObj = localChurchesStaticList.find(c => c.id === churchId);
+      if(!targetChurchObj) { alert("Error checking church cached validation parameters."); return; }
+
+      if(!confirm(`Log KSh ${amount.toLocaleString()} welfare contribution for ${contributorName}?`)) return;
+
+      try {
+          await addDoc(collection(db, "youth_welfare"), {
+              event_title: eventTitle,
+              contributor_name: contributorName,
+              church_id: churchId,
+              church_name: targetChurchObj.church_name,
+              amount: amount,
+              date_contributed: dateContributed,
+              financial_year: chosenActiveFinancialYear
+          });
+          alert("Welfare payment sheet entry saved cleanly!");
+          document.getElementById('welfare-form').reset();
+          closeModalRoutine();
+      } catch (err) { alert("Welfare collection write failed: " + err); }
+  });
+
+  document.getElementById('other-source-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const sourceName = document.getElementById('other-source-name').value;
+      const amount = Number(document.getElementById('other-amount').value);
+      const dateReceived = document.getElementById('other-date').value;
+      if(!confirm(`Log stream source entry?`)) return;
+      try {
+          await addDoc(collection(db, "other_sources_funds"), { source_name: sourceName, amount: amount, date_received: dateReceived, financial_year: chosenActiveFinancialYear });
+          alert("Recorded successfully!"); document.getElementById('other-source-form').reset(); closeModalRoutine();
+      } catch (err) { alert("Error logging external funds: " + err); }
+  });
+
+  document.getElementById('withdrawal-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const amount = Number(document.getElementById('withdraw-amount').value);
+      const chosenDate = document.getElementById('withdraw-date').value;
+      const purpose = document.getElementById('withdraw-purpose').value;
+      const approvedBy = document.getElementById('withdraw-by').value;
+      if(!confirm(`Log withdrawal expense?`)) return;
+      try {
+          await addDoc(collection(db, "youth_withdrawals"), { amount: amount, purpose: purpose, approved_by: approvedBy, date_spent: chosenDate, financial_year: chosenActiveFinancialYear });
+          alert("Withdrawal recorded!"); document.getElementById('withdrawal-form').reset(); closeModalRoutine();
+      } catch (err) { alert("Error saving withdrawal: " + err); }
+  });
+
+  const savedTheme = localStorage.getItem('parish-ui-theme') || 'dark';
+  const savedSize = localStorage.getItem('parish-ui-size') || 'normal';
+  themeSelect.value = savedTheme; sizeSelect.value = savedSize;
+  document.documentElement.setAttribute('data-theme', savedTheme);
+  document.documentElement.setAttribute('data-size', savedSize);
+</script>
+</body>
+</html>
